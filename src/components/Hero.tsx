@@ -1,12 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
+import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import {
   Box,
   Button,
   Container,
+  Drawer,
+  Divider,
   IconButton,
   Link,
+  List,
+  ListItemButton,
   Typography
 } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
@@ -16,14 +22,11 @@ import Image from "next/image";
 const navItems = ["Destinations", "Hotels", "Flights", "Bookings"];
 
 /**
- * Material UI styling map for the hero section.
- * Keeping all `sx` definitions centralized makes layout intent and spacing decisions
- * easier to scan and adjust while preserving theme-driven design tokens.
+ * Material UI styling is used in this component.
  */
 
-/* TODO: Fix Image Placement on mobile*/
-/* TODO: Nav Hamburger on mobile*/
 /* TODO: Mention Decore style issues on larger and smaller screens, should be a blob with image or light animation otherwise scale will be affected.*/
+
 const styles: Record<string, SxProps<Theme>> = {
   section: {
     minHeight: "100dvh",
@@ -42,8 +45,7 @@ const styles: Record<string, SxProps<Theme>> = {
     backgroundRepeat: "no-repeat",
     backgroundSize: "contain",
     zIndex: 0,
-    pointerEvents: "none",
-    zoom:1.3
+    pointerEvents: "none"
   },
   container: {
     px: { xs: 3, sm: 4, md: 5 },
@@ -60,6 +62,49 @@ const styles: Record<string, SxProps<Theme>> = {
     flexWrap: "wrap",
     position: "relative",
     zIndex: 3
+  },
+  navDesktopLinks: {
+    display: { xs: "none", md: "flex" },
+    alignItems: "center",
+    gap: { md: 4.5, lg: 5.25 },
+    flexWrap: "wrap"
+  },
+  navMobileBar: {
+    display: { xs: "flex", md: "none" },
+    alignItems: "center",
+    gap: 1.25
+  },
+  navMobileMenuButton: {
+    border: "1px solid rgba(24, 30, 75, 0.22)",
+    color: "text.primary",
+    width: 42,
+    height: 42,
+    borderRadius: 2
+  },
+  navDrawerPaper: {
+    width: "min(86vw, 340px)",
+    p: 2,
+    pt: 2.5
+  },
+  navDrawerList: {
+    display: "grid",
+    gap: 0.5,
+    mt: 1
+  },
+  navDrawerLinkButton: {
+    borderRadius: 2,
+    py: 1.1,
+    px: 1.25,
+    color: "text.primary",
+    fontWeight: 600,
+    fontSize: "1rem"
+  },
+  navDrawerActions: {
+    display: "flex",
+    alignItems: "center",
+    gap: 1,
+    mt: 2,
+    flexWrap: "wrap"
   },
   navLinks: {
     display: "flex",
@@ -109,6 +154,7 @@ const styles: Record<string, SxProps<Theme>> = {
     zIndex: 2
   },
   leftColumn: {
+    order: { xs: 2, lg: 1 },
     pr: { xs: 0, lg: 4 },
     pt: { xs: 1, md: 2 },
     position: "relative",
@@ -220,32 +266,54 @@ const styles: Record<string, SxProps<Theme>> = {
     ml: 1
   },
   rightColumn: {
+    order: { xs: 1, lg: 2 },
     position: "relative",
-    minHeight: { xs: 470, sm: 560, md: 650, lg: 760, xl: 820 },
+    minHeight: { xs: "unset", lg: 760, xl: 820 },
     mt: { xs: 1, lg: -8, xl: -10 },
-    overflow: "hidden",
+    ml: { xs: 0, lg: -10, xl: -14 },
+    overflow: { xs: "hidden", lg: "visible" },
     zIndex: 1
   },
   travelerWrap: {
-    position: "absolute",
-    inset: 0,
+    position: { xs: "relative", lg: "absolute" },
+    inset: { lg: 0 },
     display: "flex",
     alignItems: { xs: "center", lg: "flex-end" },
     justifyContent: { xs: "center", lg: "flex-end" }
+  },
+  // Desktop design requires the hero traveler to sit at 845.9px height.
+  travelerImageFrame: {
+    position: "relative",
+    width: { xs: "min(78vw, 360px)", sm: "min(74vw, 430px)", md: "min(68vw, 520px)", lg: 775, xl: 820 },
+    height: { xs: "min(84vw, 360px)", sm: 430, md: 520, lg: "845.9px", xl: "845.9px" }
   }
 };
 
 export default function Hero() {
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+
+  const openMobileNav = () => setIsMobileNavOpen(true);
+  const closeMobileNav = () => setIsMobileNavOpen(false);
+
   return (
     <Box component="section" sx={styles.section}>
       <Box aria-hidden="true" sx={styles.sectionDecore} />
       <Container maxWidth="xl" sx={styles.container}>
         <Box component="nav" sx={styles.nav} aria-label="Main navigation">
-          <Link href="#" aria-label="Jadoo homepage" sx={{ display: "inline-flex" }}>
+          <Box sx={styles.navMobileBar}>
+            <IconButton aria-label="Open navigation menu" sx={styles.navMobileMenuButton} onClick={openMobileNav}>
+              <MenuRoundedIcon />
+            </IconButton>
+            <Link href="#" aria-label="Jadoo homepage" sx={{ display: "inline-flex" }}>
+              <Image src="/images/logo.svg" alt="Jadoo" width={115} height={34} priority />
+            </Link>
+          </Box>
+
+          <Link href="#" aria-label="Jadoo homepage" sx={{ display: { xs: "none", md: "inline-flex" } }}>
             <Image src="/images/logo.svg" alt="Jadoo" width={115} height={34} priority />
           </Link>
 
-          <Box sx={styles.navLinks}>
+          <Box sx={styles.navDesktopLinks}>
             {navItems.map((item) => (
               <Link key={item} href="#" sx={styles.navLinkItem}>
                 {item}
@@ -265,6 +333,36 @@ export default function Hero() {
             </Button>
           </Box>
         </Box>
+
+        <Drawer
+          anchor="right"
+          open={isMobileNavOpen}
+          onClose={closeMobileNav}
+          slotProps={{ paper: { sx: styles.navDrawerPaper } }}
+        >
+          <Link href="#" aria-label="Jadoo homepage" sx={{ display: "inline-flex", ml: 1 }} onClick={closeMobileNav}>
+            <Image src="/images/logo.svg" alt="Jadoo" width={115} height={34} />
+          </Link>
+          <Divider sx={{ my: 1.5 }} />
+          <List sx={styles.navDrawerList}>
+            {navItems.map((item) => (
+              <ListItemButton key={item} component="a" href="#" sx={styles.navDrawerLinkButton} onClick={closeMobileNav}>
+                {item}
+              </ListItemButton>
+            ))}
+            <ListItemButton component="a" href="#" sx={styles.navDrawerLinkButton} onClick={closeMobileNav}>
+              Login
+            </ListItemButton>
+          </List>
+          <Box sx={styles.navDrawerActions}>
+            <Button variant="outlined" href="#" sx={styles.navSignUpButton} onClick={closeMobileNav}>
+              Sign up
+            </Button>
+            <Button href="#" endIcon={<KeyboardArrowDownRoundedIcon />} sx={styles.navLanguageButton} onClick={closeMobileNav}>
+              EN
+            </Button>
+          </Box>
+        </Drawer>
 
         <Box sx={styles.heroGrid}>
           <Box sx={styles.leftColumn}>
@@ -320,19 +418,22 @@ export default function Hero() {
 
           <Box sx={styles.rightColumn}>
             <Box sx={styles.travelerWrap}>
-              <Image
-                src="/images/traveler.png"
-                alt="Traveler with luggage"
-                width={846}
-                height={764}
-                priority
-                sizes="(max-width: 600px) 95vw, (max-width: 1200px) 52vw, (max-width: 1600px) 44vw, 820px"
-                style={{
-                  width: "clamp(320px, 47vw, 820px)",
-                  height: "auto",
-                  transform: "translate(1%, 0.6%)"
-                }}
-              />
+              <Box sx={styles.travelerImageFrame}>
+                <Image
+                  src="/images/traveler.png"
+                  alt="Traveler with luggage"
+                  width={846}
+                  height={764}
+                  priority
+                  sizes="(max-width: 600px) 94vw, (max-width: 900px) 88vw, (max-width: 1200px) 82vw, (max-width: 1600px) 775px, 820px"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                    transform: "translate(1%, 0.6%)"
+                  }}
+                />
+              </Box>
             </Box>
           </Box>
         </Box>
